@@ -134,21 +134,27 @@ const A=stD(W,pfE,paE,h,1),B=stD(W,pfE,paE,h,-1);res.push(ms.map((_,t)=>{const x
 function conds(res,sch,t,k,tg){const G=sch.length,N=res.length,L=[];for(let l=0;l<2*G;l++){const a=[];for(let o=0;o<N;o++)if((o>>(l>>1)&1)==(l&1))a.push(o);L.push(a)}
 const ok=a=>a.every(o=>res[o][t][k]==tg),one=L.map(ok),sg=[],pr=[];one.forEach((v,l)=>{if(v)sg.push(l)});
 if(G<=9)for(let a=0;a<2*G;a++)for(let b=a+1;b<2*G;b++){if(a>>1==b>>1||one[a]||one[b])continue;if(L[a].filter(o=>(o>>(b>>1)&1)==(b&1)).every(o=>res[o][t][k]==tg))pr.push([a,b])}return{sg,pr}}
+function imps(res,G,t,k,tg){const Z=[];res.forEach((r,o)=>{if(r[t][k]==tg)Z.push(o)});if(!Z.length)return[];let cur=new Map(Z.map(o=>[o+"|0",[o,0]])),pr=[];
+while(cur.size){const nx=new Map(),used=new Set(),a=[...cur.values()];
+for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const[v1,m1]=a[i],[v2,m2]=a[j];if(m1!=m2)continue;const d=v1^v2;if(d&&!(d&(d-1))){const m=m1|d;nx.set((v1&~m)+"|"+m,[v1&~m,m]);used.add(i);used.add(j)}}
+a.forEach((x,i)=>{if(!used.has(i))pr.push(x)});cur=nx}
+const pc=m=>{let c=0;for(let i=0;i<G;i++)if(!(m>>i&1))c++;return c},full=(1<<G)-1;pr.sort((x,y)=>pc(x[1])-pc(y[1]));const cov=new Set(),out=[];
+pr.forEach(([v,m])=>{const cs=Z.filter(o=>((o^v)&~m&full)==0);if(cs.some(o=>!cov.has(o))){cs.forEach(o=>cov.add(o));const l=[];for(let i=0;i<G;i++)if(!(m>>i&1))l.push(i*2+(v>>i&1));out.push(l)}});return out}
 function scen(o){const s=o.st,G=s.sch.length;if(!G)return"";if(G>14)return`<h2>Playoff scenarios</h2><p class="note">Scenarios appear once two weeks or fewer remain.</p>`;
 const res=scenarios(s),ms=s.ms,N=res.length,po={};o.rows.forEach(r=>po[r[0]]=r[4]);
 const cnt=(t,k)=>{const c=[0,0,0];res.forEach(r=>c[r[t][k]]++);return c},bub=x=>{const p=po[ms[x]]/100;return Math.min(p,1-p)};
 const lit=(l,t)=>{const g=s.sch[l>>1],a=g[1],b=g[2],aw=l&1;let x=a==t||b==t?(a==t?a:b):bub(a)>=bub(b)?a:b;const win=x==a?aw:!aw;return`${ms[x]} ${win?"wins":"loses"}`};
 const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" or "+a[a.length-1];
-const text=(t,k,tg)=>{const c=conds(res,s.sch,t,k,tg),own=l=>{const g=s.sch[l>>1];return g[1]==t||g[2]==t},out=c.sg.map(l=>lit(l,t)),gr={},rest=[];
-c.pr.forEach(([a,b])=>{const[x,y]=own(a)?[a,b]:own(b)?[b,a]:[0,0];if(x!==0||y!==0||own(a)||own(b))(gr[x]=gr[x]||[]).push(lit(y,t));else rest.push(`${lit(a,t)} and ${lit(b,t)}`)});
-Object.keys(gr).forEach(x=>out.push(`${lit(+x,t)} and ${list(gr[x])}`));return out.concat(rest)};
+const L2=(a,w)=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" "+w+" "+a[a.length-1],text=(t,k,tg)=>{const P=G<=9?imps(res,G,t,k,tg):(c=>c.sg.map(l=>[l]).concat(c.pr))(conds(res,s.sch,t,k,tg)),own=l=>{const g=s.sch[l>>1];return g[1]==t||g[2]==t},out=[],gr={};
+P.forEach(p=>{const ow=p.filter(own),ot=p.filter(l=>!own(l));if(ot.length==1&&ow.length){const key=ow.join();(gr[key]=gr[key]||{ow,ot:[]}).ot.push(ot[0])}else out.push(L2(p.map(l=>lit(l,t)),"and"))});
+Object.values(gr).forEach(g=>out.push(`${L2(g.ow.map(l=>lit(l,t)),"and")} and ${L2(g.ot.map(l=>lit(l,t)),"or")}`));return out};
 const exact=(t,k,tg)=>{const Z=[];res.forEach((r,o)=>{if(r[t][k]==tg)Z.push(o)});if(!Z.length||Z.length==N)return[];const c=[];for(let l=0;l<2*G;l++)if(Z.every(o=>(o>>(l>>1)&1)==(l&1)))c.push(l);const m=res.filter((_,o)=>c.every(l=>(o>>(l>>1)&1)==(l&1))).length;return m==Z.length&&c.length>2?c:[]},only=(t,k,tg,lb)=>{const c=exact(t,k,tg);return c.length?`<p>${lb} only if ${esc(c.slice(0,-1).map(l=>lit(l,t)).join(", ")+" and "+lit(c[c.length-1],t))}.</p>`:""};
 const cl=(k,tg)=>ms.filter((_,t)=>cnt(t,k)[tg]==N),un=ms.map((_,t)=>t).filter(t=>cnt(t,0)[1]<N&&cnt(t,0)[0]<N||cnt(t,1)[1]<N&&cnt(t,1)[0]<N&&cnt(t,1)[0]+cnt(t,1)[2]>0&&cnt(t,0)[0]<N).sort((a,b)=>po[ms[b]]-po[ms[a]]);
 const wks=[...new Set(s.sch.map(g=>g[0]))].join(" and ");
 let h=`<h2>Playoff scenarios</h2><p class="note">${G} game${G>1?"s":""} left (week ${wks}), so ${N.toLocaleString()} combinations of results. Ties use your rules: head to head, then points. Where points decide a tie, it says so.</p>`;
 const li=(lb,a)=>a.length?`<p><b>${lb}:</b> ${a.join(", ")}</p>`:"";h+=li("Clinched a playoff spot",cl(0,1))+li("Clinched a bye",cl(1,1))+li("Eliminated",cl(0,0));
 un.forEach(t=>{const c0=cnt(t,0),c1=cnt(t,1),a=text(t,0,1),b=text(t,0,0),y=c1[0]<N?text(t,1,1):[],pt=c0[2],sec=(lb,x)=>x.length?`<p><b>${lb}</b></p><ul>${x.map(z=>`<li>${esc(z)}</li>`).join("")}</ul>`:"";
-h+=`<details><summary>${esc(ms[t])} · ${po[ms[t]].toFixed(1)}% to make it</summary>`+(c0[1]==N?`<p>Clinched a playoff spot.</p>`:c0[0]==N?`<p>Eliminated.</p>`:sec("Makes the playoffs if any of these happens:",a)+only(t,0,1,"Makes the playoffs")+sec("Misses the playoffs if any of these happens:",b)+only(t,0,0,"Misses the playoffs")+(!a.length&&!b.length?`<p class="note">No single result settles it. ${c0[1]} of ${N} combinations get in.</p>`:"")+(pt?`<p class="note">${pt} of ${N} combinations come down to a points tiebreaker.</p>`:""))+(c1[1]==N?"":sec("First-round bye if any of these happens:",y)+(c1[1]+c1[2]==0?"":!y.length&&c1[1]?`<p class="note">A bye needs a specific combination of results (${c1[1]} of ${N}).</p>`:""))+`</details>`});
+h+=`<details><summary>${esc(ms[t])} · ${po[ms[t]].toFixed(1)}% to make it</summary>`+(c0[1]==N?`<p>Clinched a playoff spot.</p>`:c0[0]==N?`<p>Eliminated.</p>`:sec("Makes the playoffs if any of these happens:",a)+sec("Misses the playoffs if any of these happens:",b)+(!a.length&&!b.length?`<p class="note">No single result settles it. ${c0[1]} of ${N} combinations get in.</p>`:"")+(pt?`<p class="note">${pt} of ${N} combinations come down to a points tiebreaker.</p>`:""))+(c1[1]==N?"":sec("First-round bye if any of these happens:",y)+(c1[1]+c1[2]==0?"":!y.length&&c1[1]?`<p class="note">A bye needs a specific combination of results (${c1[1]} of ${N}).</p>`:""))+`</details>`});
 return h}
 function runSim(){const k=S.oy+"|"+S.ow;if(OC&&OC.k==k)return OC;OC=calc();OC.k=k;return OC}
 function odds(){const o=runSim();if(o.err)return`<p class="neg">${o.err}</p>`;const p=v=>v.toFixed(1)+"%";
