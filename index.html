@@ -33,7 +33,7 @@ a.forEach((r,i)=>{r.elo=ad[r.m]=nw[i]+1500-av;elo[r.m]=nw[i];yr[r.m]=r.y})});ret
 const T=derive(D.t);
 const P=D.p.map(r=>({y:r[0],w:r[1],ty:D.ty[r[2]],m:M[r[3]],pl:D.pl[r[4]],pos:PS[r[5]],f:r[6],sg:r[7]}));
 const NP={},DY=[...new Set(D.dr.map(r=>String(r[0])))];P.forEach(r=>{NP[r.pl]=NP[r.pl]||r.pos});
-const TABS=[["odds","Playoff odds"],["recap","Weekly recap"],["records","Records"],["managers","Managers"],["h2h","Head to head"],["war","WAR"],["weekly","Weekly highs"],["luck","Luck & records"],["champs","Champions"],["hof","Hall of Fame"],["sg","Shotguns"],["drafts","Drafts"],["about","How it works"]],POS=["QB","RB","WR","TE","K","D/ST"];
+const TABS=[["odds","Playoff odds"],["recap","Weekly recap"],["records","Records"],["managers","Managers"],["h2h","Head to head"],["luck","Luck & records"],["weekly","Weekly highs"],["champs","Champions"],["hof","Hall of Fame"],["war","WAR"],["drafts","Drafts"],["sg","Shotguns"],["about","How it works"]],POS=["QB","RB","WR","TE","K","D/ST"];
 const TYS=["All","Regular Season","Playoffs","Consolation","Non-Consolation"],YRS=[...new Set(T.map(r=>r.y))];
 const AW=YRS.map(y=>{const a=T.filter(r=>r.y==y&&r.w==17&&r.ty=="Playoffs"),w=a.find(r=>r.W),l=a.find(r=>r.L);return a.length==2&&w&&l?[y,w.m,l.m]:null}).filter(Boolean);
 const CH={},RING={},AWD=D.aw2||[];AW.forEach(a=>CH[a[0]+"|"+a[1]]=a[1]);P.forEach(r=>{if(CH[r.y+"|"+r.m]){const k=r.pl+"|"+r.pos;(RING[k]=RING[k]||new Set()).add(r.y)}});
